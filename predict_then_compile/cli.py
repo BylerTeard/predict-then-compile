@@ -59,7 +59,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--records",
         metavar="PATH",
-        help="Compile a JSON list of risk records from PATH or '-' for stdin; always print a JSON list.",
+        help="Compile a JSON list of risk records from PATH or '-' for stdin. Output is always a JSON list.",
     )
     parser.add_argument("--json", action="store_true", help="Print the result as JSON.")
     args = parser.parse_args(argv)
