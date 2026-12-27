@@ -227,6 +227,7 @@ or two local YAML/JSON policy files, using strict policy and risk-record validat
 ```bash
 predict-then-compile diff illustrative-v1 enterprise-strict-demo
 predict-then-compile diff illustrative-v1 path/to/new-policy.yaml --json
+predict-then-compile diff illustrative-v1 enterprise-strict-demo --examples 10
 ```
 
 The standalone `predict-then-compile-diff` script and `python -m predict_then_compile.policy_diff` still work.
@@ -234,8 +235,9 @@ The grid contains severity levels 1–5, no domain or one taxonomy domain, zero
 to two distinct taxonomy drivers, and an unset speech act or one of the three
 known speech acts. The bundled policies compare 6,960 records, with 1,536
 changed interventions (1,484 stricter and 52 looser). The report gives counts,
-transition directions, and up to five example records per direction. JSON
-returns the same information as text, including the comparison order.
+transition directions, and up to five example records per direction by default
+(set `--examples N` to change this; `0` hides examples). JSON returns the same
+information as text, including the comparison order.
 
 Strictness uses the common intervention scale
 (`Proceed < Seek Information < Request Human Approval < Propose Alternative < Abstain / Block`),
