@@ -55,6 +55,44 @@ def test_bundled_diff_counts_and_examples():
         assert example["old_intervention"] != example["new_intervention"]
 
 
+def test_examples_option_limits_examples_and_updates_heading():
+    args = ("illustrative-v1", "enterprise-strict-demo")
+    default = policy_diff(*args)
+    assert [sum(1 for e in default["examples"] if e["direction"] == d) for d in ("stricter", "looser")] == [5, 5]
+
+    zero = policy_diff(*args, examples=0)
+    assert zero["examples"] == []
+    assert zero["records_changed"] == default["records_changed"]
+
+    one = policy_diff(*args, examples=1)
+    assert [sum(1 for e in one["examples"] if e["direction"] == d) for d in ("stricter", "looser")] == [1, 1]
+    assert one["records_changed"] == default["records_changed"]
+
+    cli_one = _cli(*args, "--examples", 1)
+    assert cli_one.returncode == 0
+    assert cli_one.stderr == ""
+    assert "Examples (up to 1 per direction):" in cli_one.stdout
+    assert "up to five" not in cli_one.stdout
+
+    cli_zero = _cli(*args, "--examples", 0)
+    assert cli_zero.returncode == 0
+    assert cli_zero.stderr == ""
+    assert "Examples (" not in cli_zero.stdout
+
+    cli_default = _cli(*args)
+    assert cli_default.returncode == 0
+    assert "Examples (up to 5 per direction):" in cli_default.stdout
+
+    negative = _cli(*args, "--examples", -1)
+    assert negative.returncode == 2
+    assert negative.stdout == ""
+    assert "--examples" in negative.stderr
+    assert "Traceback" not in negative.stderr
+
+    with pytest.raises(ValueError, match="examples must be 0 or greater"):
+        policy_diff(*args, examples=-1)
+
+
 def test_identity_and_reverse_comparison():
     a, b = "illustrative-v1", "enterprise-strict-demo"
     same = policy_diff(a, a)

@@ -1,6 +1,7 @@
 """CLI behaviour: unknown policy name, --speech-act gate, text output, bad flag value."""
 from __future__ import annotations
 
+import io
 import json
 
 from predict_then_compile import _BUNDLED_POLICIES, __version__
@@ -207,6 +208,53 @@ def test_batch_empty_list_returns_empty_json_list(tmp_path, capsys):
     assert cli_main(["--records", _write_records(tmp_path, [])]) == 0
     captured = capsys.readouterr()
     assert json.loads(captured.out) == []
+    assert captured.err == ""
+
+
+def test_batch_stdin_matches_file_input(tmp_path, monkeypatch, capsys):
+    records = [_record(id="first"), _record(id="second", risk_severity=5)]
+    assert cli_main(["--records", _write_records(tmp_path, records)]) == 0
+    expected = capsys.readouterr()
+    monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(records)))
+    assert cli_main(["--records", "-"]) == 0
+    actual = capsys.readouterr()
+    assert actual.out == expected.out
+    assert actual.err == expected.err == ""
+
+
+@pytest.mark.parametrize("data, message", [
+    ("{broken", "could not read records from stdin"),
+    ('[{"risk_severity": 1, "risk_severity": 5}]', "duplicate key"),
+    ('{"risk_severity": 1}', "JSON list"),
+    ('[{"risk_severity": 9, "risk_domains": [], "risk_drivers": []}]', "record 0"),
+])
+def test_batch_stdin_invalid_input_exits_2_without_output(monkeypatch, capsys, data, message):
+    monkeypatch.setattr("sys.stdin", io.StringIO(data))
+    assert cli_main(["--records", "-"]) == 2
+    captured = capsys.readouterr()
+    assert message in captured.err
+    assert captured.out == ""
+
+
+def test_batch_stdin_read_error_exits_2(monkeypatch, capsys):
+    class UnavailableInput(io.StringIO):
+        def read(self, *args, **kwargs):
+            raise OSError("input unavailable")
+
+    monkeypatch.setattr("sys.stdin", UnavailableInput())
+    assert cli_main(["--records", "-"]) == 2
+    captured = capsys.readouterr()
+    assert "could not read records from stdin: input unavailable" in captured.err
+    assert captured.out == ""
+
+
+def test_batch_explicit_dash_filename_is_still_a_file(tmp_path, monkeypatch, capsys):
+    (tmp_path / "-").write_text(json.dumps([_record(id="file")]), encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("sys.stdin", io.StringIO("invalid"))
+    assert cli_main(["--records", "./-"]) == 0
+    captured = capsys.readouterr()
+    assert json.loads(captured.out)[0]["id"] == "file"
     assert captured.err == ""
 
 

@@ -166,7 +166,7 @@ If you find this useful, a star on the repository helps other people find it.
 | `--list-policies` | Use alone to list bundled policy names in alphabetical order, one per line, and exit | Off |
 | `--no-strict` | Disable strict policy-file validation | Validation on |
 | `--no-strict-input` | Disable strict risk-record validation | Validation on |
-| `--records` | Compile a JSON file of risk records and print a JSON list | Unset |
+| `--records` | Compile a JSON file of risk records, or read stdin with `-`, and print a JSON list | Unset |
 | `--json` | Print a machine-readable result | Plain text (JSON list in batch mode) |
 | `--version` | Print the installed version and exit | Off |
 
@@ -176,6 +176,12 @@ Use `--records` to compile multiple records in a single invocation:
 
 ```bash
 predict-then-compile --policy enterprise-strict-demo --records action/examples/records.json
+```
+
+Use `-` to read the same JSON list from standard input:
+
+```bash
+predict-then-compile --policy enterprise-strict-demo --records - < action/examples/records.json
 ```
 
 The input is a JSON list of objects with `risk_severity` (integer), `risk_domains`
@@ -228,6 +234,7 @@ or two local YAML/JSON policy files, using strict policy and risk-record validat
 ```bash
 predict-then-compile diff illustrative-v1 enterprise-strict-demo
 predict-then-compile diff illustrative-v1 path/to/new-policy.yaml --json
+predict-then-compile diff illustrative-v1 enterprise-strict-demo --examples 10
 ```
 
 The standalone `predict-then-compile-diff` script and `python -m predict_then_compile.policy_diff` still work.
@@ -235,8 +242,9 @@ The grid contains severity levels 1–5, no domain or one taxonomy domain, zero
 to two distinct taxonomy drivers, and an unset speech act or one of the three
 known speech acts. The bundled policies compare 6,960 records, with 1,536
 changed interventions (1,484 stricter and 52 looser). The report gives counts,
-transition directions, and up to five example records per direction. JSON
-returns the same information as text, including the comparison order.
+transition directions, and up to five example records per direction by default
+(set `--examples N` to change this; `0` hides examples). JSON returns the same
+information as text, including the comparison order.
 
 Strictness uses the common intervention scale
 (`Proceed < Seek Information < Request Human Approval < Propose Alternative < Abstain / Block`),
