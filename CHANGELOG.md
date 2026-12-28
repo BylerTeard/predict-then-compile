@@ -4,6 +4,7 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+- Accept `--records -` to compile a JSON list of risk records from stdin (#90).
 - Show `predict-then-compile diff` in the README policy diff examples (#82).
 - Add `--examples N` to `predict-then-compile diff` to set how many example records are shown per direction (`0` hides examples), and expose the same `examples` option on `policy_diff()` (#86).
 - Reject duplicate JSON keys, missing required fields and unknown fields in GitHub Action records (#77).

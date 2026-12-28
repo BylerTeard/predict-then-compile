@@ -165,7 +165,7 @@ If you find this useful, a star on the repository helps other people find it.
 | `--policy` | Bundled policy name or YAML/JSON file path | `illustrative-v1` |
 | `--no-strict` | Disable strict policy-file validation | Validation on |
 | `--no-strict-input` | Disable strict risk-record validation | Validation on |
-| `--records` | Compile a JSON file of risk records and print a JSON list | Unset |
+| `--records` | Compile a JSON file of risk records, or read stdin with `-`, and print a JSON list | Unset |
 | `--json` | Print a machine-readable result | Plain text (JSON list in batch mode) |
 | `--version` | Print the installed version and exit | Off |
 
@@ -175,6 +175,12 @@ Use `--records` to compile multiple records in a single invocation:
 
 ```bash
 predict-then-compile --policy enterprise-strict-demo --records action/examples/records.json
+```
+
+Use `-` to read the same JSON list from standard input:
+
+```bash
+predict-then-compile --policy enterprise-strict-demo --records - < action/examples/records.json
 ```
 
 The input is a JSON list of objects with `risk_severity` (integer), `risk_domains`
